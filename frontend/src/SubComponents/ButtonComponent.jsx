@@ -1,0 +1,1 @@
+export const ButtonsComponent = ({ label, onClick }) => { return ( <div className="themed-button-wrapper"> <button onClick={onClick}> {label} </button> </div> ); }
