@@ -86,7 +86,7 @@ const SignUp = () => {
       toast.success("Account created successfully! Please login.");
       setUser({ fullName: "", email: "", password: "", confirmationpassword: "", phone: "" });
       setAgreed(false);
-      navigate("/");
+      navigate("/dashboard");
     }
   } catch (error) {
     const message = error.response?.data?.message || "Signup failed. Please try again.";

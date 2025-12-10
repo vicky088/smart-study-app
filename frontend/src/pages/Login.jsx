@@ -5,13 +5,13 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { auth, googleProvider } from "../Component/Firebase";
 import { signInWithPopup } from "firebase/auth";
-import { useAuth } from "../AuthContext"; // Add this import
+import { useAuth } from "../AuthContext"; 
 
 const Login = () => {
-  const [formData, setFormData] = useState({ email: "", password: "" }); // Renamed from 'user' to avoid confusion
+  const [formData, setFormData] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { setUser } = useAuth(); // Get setUser from context
+  const { setUser } = useAuth(); 
 
   const API_BASE_URL = "http://localhost:3004/api/v1";
 
@@ -45,7 +45,7 @@ const Login = () => {
         const loginUser = response.data.user; // Consistent key (adjust if backend uses 'message')
         setUser(loginUser); // Update context immediately for UI reactivity
         localStorage.setItem("user", JSON.stringify(loginUser)); // Fallback persistence
-        navigate("/");
+        navigate("/dashboard");
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -78,7 +78,7 @@ const Login = () => {
         const googleUser = response.data.user; // Consistent key (adjust if backend uses 'message')
         setUser(googleUser); // Update context immediately for UI reactivity
         localStorage.setItem("user", JSON.stringify(googleUser)); // Fallback persistence
-        navigate("/");
+        navigate("/dashboard");
       }
     } catch (error) {
       console.error("Google login failed:", error);

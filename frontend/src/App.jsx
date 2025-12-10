@@ -7,6 +7,9 @@ import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 
 import Profile from "./pages/Profile";
+import Dashboard from "./pages/Dashboard";
+import Subject from "./pages/Subject";
+import Schedule from "./pages/Schedule";
 
 const router = createBrowserRouter([
   {
@@ -17,6 +20,9 @@ const router = createBrowserRouter([
       { path: "/login", element: <Login /> },
       { path: "/signup", element: <SignUp /> },
       { path: "/profile", element: <Profile /> },
+      {path:"/dashboard",element:<Dashboard/>},
+      {path:"/subjects",element:<Subject/>},
+      {path:"/schedule",element:<Schedule/>}
     ],
   },
 ]);
