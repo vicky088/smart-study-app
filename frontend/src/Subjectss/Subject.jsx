@@ -1,46 +1,46 @@
-
 import React, { useState, useEffect } from 'react';
 import { Plus, LayoutGrid, BookOpen } from 'lucide-react';
-import SubjectCard from './SubjectCard.jsx'
-import AddSubject from './AddSubject.jsx'
-import AddTopic from './Addtopic.jsx'
-import { getSubjects, deleteSubject, restoreSubject } from './mockApiSubjects.js'
+import axios from 'axios';
+import { toast } from 'react-toastify';
+import SubjectCard from './SubjectCard.jsx';
+import AddSubject from './AddSubject.jsx';
+import AddTopic from './Addtopic.jsx';
 
-const Subject = ({ semesterId = 'sem-1' }) => {
+const API_BASE_URL = "http://localhost:3004/api/v1";
+
+const Subject = () => {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  // Modal States
   const [isSubjectModalOpen, setIsSubjectModalOpen] = useState(false);
   const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
-  
-  // Selection States
-  const [editingSubject, setEditingSubject] = useState(null); // For Edit Mode
+  const [editingSubject, setEditingSubject] = useState(null);
   const [selectedSubjectIdForTopic, setSelectedSubjectIdForTopic] = useState(''); 
-
-  // Undo / Snackbar State
   const [undoData, setUndoData] = useState(null);
 
   useEffect(() => {
     fetchSubjects();
-  }, [semesterId]);
+  }, []);
 
   const fetchSubjects = async () => {
     setLoading(true);
     try {
-      const data = await getSubjects(semesterId);
-      setSubjects(data);
+      const response = await axios.get(
+        `${API_BASE_URL}/subject/subjects`,
+        { withCredentials: true }
+      );
+      if (response.data.success) {
+        setSubjects(response.data.subjects);
+      }
     } catch (error) {
       console.error("Failed to load subjects", error);
+      toast.error("Failed to load subjects");
     } finally {
       setLoading(false);
     }
   };
 
-  // --- Handlers ---
-
   const handleCreateSubject = () => {
-    setEditingSubject(null); // Ensure clean state
+    setEditingSubject(null);
     setIsSubjectModalOpen(true);
   };
 
@@ -56,38 +56,53 @@ const Subject = ({ semesterId = 'sem-1' }) => {
 
   const handleSubjectSaved = () => {
     setIsSubjectModalOpen(false);
-    fetchSubjects(); // Refresh grid
+    fetchSubjects();
   };
 
   const handleTopicSaved = () => {
     setIsTopicModalOpen(false);
-    fetchSubjects(); // Refresh to update topic counts
+    fetchSubjects();
   };
 
   const handleDeleteSubject = async (subject) => {
-    // Optimistic update
-    setSubjects(prev => prev.filter(s => s.id !== subject.id));
+    const originalSubjects = [...subjects];
+    setSubjects(prev => prev.filter(s => s._id !== subject._id));
     
-    // API Call
-    await deleteSubject(subject.id);
-    
-    // Show Undo
-    setUndoData(subject);
-    setTimeout(() => setUndoData(null), 5000); // 5s timeout
+    try {
+        await axios.delete(
+            `${API_BASE_URL}/subject/subject/${subject._id}`,
+            { withCredentials: true }
+        );
+        toast.success("Subject deleted");
+        setUndoData({ subject, originalSubjects });
+        setTimeout(() => setUndoData(null), 5000);
+    } catch (err) {
+        setSubjects(originalSubjects);
+        toast.error("Failed to delete subject");
+    }
   };
 
   const handleUndo = async () => {
     if (undoData) {
-      await restoreSubject(undoData);
-      setUndoData(null);
-      fetchSubjects();
+      const { subject } = undoData;
+      try {
+        await axios.post(
+            `${API_BASE_URL}/subject/subject/new`,
+            { ...subject }, 
+            { withCredentials: true }
+        );
+        toast.success("Undo successful");
+        setUndoData(null);
+        fetchSubjects();
+      } catch (err) {
+        toast.error("Failed to undo");
+      }
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-12 font-sans text-gray-800">
       
-      {/* Header */}
       <div className="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
@@ -95,7 +110,7 @@ const Subject = ({ semesterId = 'sem-1' }) => {
             Subjects
           </h1>
           <p className="text-gray-500 mt-1">
-            {subjects.length} subjects in current semester
+            {subjects.length} subjects found
           </p>
         </div>
         
@@ -115,7 +130,6 @@ const Subject = ({ semesterId = 'sem-1' }) => {
         </div>
       </div>
 
-      {/* Grid */}
       <div className="max-w-7xl mx-auto">
         {loading ? (
           <div className="flex justify-center py-20 text-gray-400">Loading subjects...</div>
@@ -129,35 +143,32 @@ const Subject = ({ semesterId = 'sem-1' }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {subjects.map(subject => (
               <SubjectCard 
-                key={subject.id} 
+                key={subject._id} 
                 subject={subject}
                 onEdit={handleEditSubject}
                 onDelete={handleDeleteSubject}
-                onAddTopic={() => handleCreateTopic(subject.id)}
+                onAddTopic={() => handleCreateTopic(subject._id)}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* Modals */}
       <AddSubject 
         isOpen={isSubjectModalOpen} 
         onClose={() => setIsSubjectModalOpen(false)}
         onSaved={handleSubjectSaved}
         initialData={editingSubject}
-        semesterId={semesterId}
       />
 
       <AddTopic 
         isOpen={isTopicModalOpen}
         onClose={() => setIsTopicModalOpen(false)}
         onSaved={handleTopicSaved}
-        subjects={subjects} // Pass subjects for dropdown
+        subjects={subjects}
         preSelectedSubjectId={selectedSubjectIdForTopic}
       />
 
-      {/* Undo Snackbar */}
       {undoData && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-2xl flex items-center gap-4 z-50 animate-in fade-in slide-in-from-bottom-4">
           <span className="text-sm">Subject deleted.</span>

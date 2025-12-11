@@ -8,9 +8,9 @@ import SignUp from "./pages/SignUp";
 
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
-import Subject from "./pages/Subject";
-import Schedule from "./pages/Schedule";
-
+import Subject from "./Subjectss/Subject";
+import Schedule from "./Schedules/Schedule";
+import SubjectDetails from "./Subjectss/SubjectDetails";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -22,7 +22,8 @@ const router = createBrowserRouter([
       { path: "/profile", element: <Profile /> },
       {path:"/dashboard",element:<Dashboard/>},
       {path:"/subjects",element:<Subject/>},
-      {path:"/schedule",element:<Schedule/>}
+      {path:"/schedule",element:<Schedule/>},
+      {path:"/subject/:id",element:<SubjectDetails/>}
     ],
   },
 ]);

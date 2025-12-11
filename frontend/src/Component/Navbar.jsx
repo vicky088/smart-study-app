@@ -1,4 +1,3 @@
-// src/components/Navbar.jsx
 import React, { useState, useRef, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
@@ -7,9 +6,6 @@ import {
   FiGrid,
   FiFolder,
   FiCalendar,
-  FiChevronDown,
-  FiPlus,
-  FiArchive,
   FiLogIn,
   FiUserPlus,
 } from "react-icons/fi";
@@ -18,10 +14,8 @@ import { FaUser, FaSignOutAlt } from "react-icons/fa";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isSemDropdownOpen, setIsSemDropdownOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
-  const semDropdownRef = useRef(null);
   const profileDropdownRef = useRef(null);
   const navigate = useNavigate();
   const { user, loading, logoutUser } = useAuth();
@@ -71,12 +65,8 @@ const Navbar = () => {
     navigate("/login");
   };
 
-  // close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (semDropdownRef.current && !semDropdownRef.current.contains(event.target)) {
-        setIsSemDropdownOpen(false);
-      }
       if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target)) {
         setIsProfileDropdownOpen(false);
       }
@@ -105,7 +95,7 @@ const Navbar = () => {
             <span className="text-lg font-bold text-gray-900 tracking-tight">Smart Study AI</span>
           </div>
 
-          {/* CENTER: Nav links (desktop) */}
+          {/* CENTER: Nav links (desktop) - Centered Absolutely */}
           <div className="hidden md:flex items-center gap-2 absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-auto">
             {navLinks.map(({ to, label, icon }) => (
               <NavLink
@@ -113,9 +103,9 @@ const Navbar = () => {
                 to={to}
                 className={({ isActive }) =>
                   `cursor-pointer flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-300
-                   ${isActive ? "bg-emerald-400 text-white shadow-md" : "text-gray-600 hover:bg-emerald-400 hover:text-white hover:shadow-md"}`
+                   ${isActive ? "bg-emerald-500 text-white shadow-md" : "text-gray-600 hover:bg-emerald-500 hover:text-white hover:shadow-md"}`
                 }
-                onMouseDown={(e) => e.preventDefault()} // improve click responsiveness in some browsers
+                onMouseDown={(e) => e.preventDefault()} 
               >
                 <span className="text-lg">{icon}</span>
                 <span>{label}</span>
@@ -123,68 +113,12 @@ const Navbar = () => {
             ))}
           </div>
 
-          {/* RIGHT: Semester + Profile / Auth */}
+          {/* RIGHT: Profile / Auth */}
           <div className="flex items-center gap-3 ml-auto z-20">
             {!loading ? (
               <>
                 {user ? (
                   <>
-                    {/* Semester dropdown */}
-                    <div className="relative hidden md:block" ref={semDropdownRef}>
-                      <button
-                        onClick={() => setIsSemDropdownOpen((s) => !s)}
-                        aria-expanded={isSemDropdownOpen}
-                        aria-haspopup="listbox"
-                        className={`cursor-pointer flex items-center gap-2 px-3 py-1.5 border border-gray-200 rounded-md text-sm font-medium transition-all duration-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-300
-                          ${isSemDropdownOpen ? "bg-emerald-500 text-white" : "bg-white text-gray-700 hover:bg-emerald-500 hover:text-white hover:border-emerald-500"}`}
-                        type="button"
-                      >
-                        <span className="font-medium">7 sem</span>
-                        <FiChevronDown className={`transition-transform duration-200 ${isSemDropdownOpen ? "rotate-180" : ""}`} />
-                      </button>
-
-                      {isSemDropdownOpen && (
-                        <div
-                          className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-fade-in pointer-events-auto"
-                          role="menu"
-                        >
-                          <div className="px-2">
-                            <button
-                              className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-gray-50 mb-1 transition-colors group focus:outline-none"
-                              onClick={() => {
-                                /* future: handle semester selection */
-                                setIsSemDropdownOpen(false);
-                              }}
-                            >
-                              <div className="font-semibold text-gray-800 group-hover:text-gray-900">Placement Sprint Mar-Jun 2026</div>
-                              <div className="text-xs text-gray-500 mt-0.5">2026-03-01 — 2026-06-30</div>
-                            </button>
-
-                            <button
-                              className="w-full text-left px-3 py-2.5 rounded-lg bg-emerald-500 text-white shadow-md focus:outline-none"
-                              onClick={() => {
-                                setIsSemDropdownOpen(false);
-                              }}
-                            >
-                              <div className="font-semibold">7 sem</div>
-                              <div className="text-xs text-green-100 mt-0.5">2026-04-03 — 2027-11-02</div>
-                            </button>
-                          </div>
-
-                          <div className="h-px bg-gray-100 my-2 mx-2"></div>
-
-                          <div className="px-2">
-                            <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                              <FiPlus className="text-gray-400" /> Create Semester
-                            </button>
-                            <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                              <FiArchive className="text-gray-400" /> Archived Semesters
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
                     {/* Profile dropdown */}
                     <div className="relative ml-1" ref={profileDropdownRef}>
                       <button
@@ -196,15 +130,15 @@ const Navbar = () => {
                         {user.avatar ? (
                           <img src={user.avatar} alt="Avatar" className="w-full h-full rounded-full object-cover" />
                         ) : (
-                          user.name ? user.name.charAt(0).toUpperCase() : "A"
+                          user.fullName ? user.fullName.charAt(0).toUpperCase() : "S"
                         )}
                       </button>
 
                       {isProfileDropdownOpen && (
                         <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 pointer-events-auto">
                           <div className="px-4 py-2 border-b border-gray-50 mb-1">
-                            <p className="text-sm font-semibold text-gray-900">{user.name || "User"}</p>
-                            <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                            <p className="text-lg flex flex-row justify-center  font-semibold text-gray-900">{user.fullName || "User"}</p>
+                          
                           </div>
                           <button onClick={handleProfileClick} className="flex items-center w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                             <FaUser className="mr-2 text-gray-400" /> Profile
@@ -283,7 +217,7 @@ const Navbar = () => {
         )}
       </nav>
 
-      {/* spacer so page content isn't hidden behind fixed navbar */}
+      
       <div className="h-16" />
     </>
   );

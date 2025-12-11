@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { createTopic } from './mockApiSubjects.js';
+import axios from 'axios';
+import { toast } from 'react-toastify';
+
+const API_BASE_URL = "http://localhost:3004/api/v1";
 
 const AddTopic = ({ isOpen, onClose, onSaved, subjects, preSelectedSubjectId }) => {
   const [formData, setFormData] = useState({
@@ -8,26 +11,23 @@ const AddTopic = ({ isOpen, onClose, onSaved, subjects, preSelectedSubjectId }) 
     title: '',
     estimatedHours: 4,
     dueDate: '',
-    confidence: 3,
+    confidenceLevel: 3,
     difficulty: 'Medium',
     practiceType: 'Problem Solving',
     problemsToSolve: 20,
-    tags: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
 
   useEffect(() => {
     if (isOpen) {
       setFormData(prev => ({
         ...prev,
-        subjectId: preSelectedSubjectId || (subjects.length > 0 ? subjects[0].id : ''),
+        subjectId: preSelectedSubjectId || (subjects.length > 0 ? subjects[0]._id : ''),
         title: '',
         estimatedHours: 4,
         dueDate: '',
-        confidence: 3,
+        confidenceLevel: 3,
       }));
-      setError('');
     }
   }, [isOpen, preSelectedSubjectId, subjects]);
 
@@ -36,20 +36,26 @@ const AddTopic = ({ isOpen, onClose, onSaved, subjects, preSelectedSubjectId }) 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.title.trim()) {
-      setError('Topic title is required.');
+      toast.error('Topic title is required.');
       return;
     }
     if (!formData.subjectId) {
-      setError('Please create a subject first.');
+      toast.error('Please select a subject.');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await createTopic(formData);
+      await axios.post(
+        `${API_BASE_URL}/topic/topic/new`,
+        formData,
+        { withCredentials: true }
+      );
+      toast.success('Topic created successfully');
       onSaved();
     } catch (err) {
-      setError('Failed to create topic.');
+      console.error(err);
+      toast.error(err.response?.data?.message || 'Failed to create topic');
     } finally {
       setIsSubmitting(false);
     }
@@ -70,10 +76,6 @@ const AddTopic = ({ isOpen, onClose, onSaved, subjects, preSelectedSubjectId }) 
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5">
-           {error && (
-            <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
-          )}
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
             <select
@@ -83,7 +85,7 @@ const AddTopic = ({ isOpen, onClose, onSaved, subjects, preSelectedSubjectId }) 
               disabled={subjects.length === 0}
             >
               {subjects.map(s => (
-                <option key={s.id} value={s.id}>{s.name}</option>
+                <option key={s._id} value={s._id}>{s.name}</option>
               ))}
               {subjects.length === 0 && <option value="">No subjects available</option>}
             </select>
@@ -125,15 +127,15 @@ const AddTopic = ({ isOpen, onClose, onSaved, subjects, preSelectedSubjectId }) 
           <div>
             <div className="flex justify-between mb-1">
               <label className="block text-sm font-medium text-gray-700">Confidence Level</label>
-              <span className="text-sm text-gray-500">{formData.confidence}/5</span>
+              <span className="text-sm text-gray-500">{formData.confidenceLevel}/5</span>
             </div>
             <input 
               type="range" 
               min="1" 
               max="5"
               className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
-              value={formData.confidence}
-              onChange={e => setFormData({...formData, confidence: Number(e.target.value)})}
+              value={formData.confidenceLevel}
+              onChange={e => setFormData({...formData, confidenceLevel: Number(e.target.value)})}
             />
           </div>
 
@@ -156,7 +158,6 @@ const AddTopic = ({ isOpen, onClose, onSaved, subjects, preSelectedSubjectId }) 
              </div>
           </div>
 
-          {/* Conditional Fields based on Practice Type */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Practice Type</label>
             <select
@@ -167,6 +168,8 @@ const AddTopic = ({ isOpen, onClose, onSaved, subjects, preSelectedSubjectId }) 
               <option value="Problem Solving">Problem Solving</option>
               <option value="Reading">Reading / Theory</option>
               <option value="Project">Project</option>
+              <option value="Revision">Revision</option>
+              <option value="Theory">Theory</option>
             </select>
           </div>
 

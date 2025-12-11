@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { createSubject, updateSubject } from './mockApiSubjects.js'
+import axios from 'axios';
+import { toast } from 'react-toastify';
+
+const API_BASE_URL = "http://localhost:3004/api/v1";
 
 const COLORS = [
   { label: 'Blue', value: 'blue', bg: 'bg-blue-500' },
@@ -13,14 +16,13 @@ const COLORS = [
   { label: 'Orange', value: 'orange', bg: 'bg-orange-500' },
 ];
 
-const AddSubject = ({ isOpen, onClose, onSaved, initialData, semesterId }) => {
+const AddSubject = ({ isOpen, onClose, onSaved, initialData }) => {
   const [formData, setFormData] = useState({
     name: '',
     color: 'blue',
-    minorExamDate: '',
-    majorExamDate: '',
+    startDate: new Date().toISOString().split('T')[0],
+    endDate: '',
   });
-  const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -28,44 +30,58 @@ const AddSubject = ({ isOpen, onClose, onSaved, initialData, semesterId }) => {
       setFormData({
         name: initialData.name || '',
         color: initialData.color || 'blue',
-        minorExamDate: initialData.minorExamDate || '',
-        majorExamDate: initialData.majorExamDate || '',
+        startDate: initialData.startDate ? initialData.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
+        endDate: initialData.endDate ? initialData.endDate.split('T')[0] : '',
       });
     } else {
-      // Reset on new open
-      setFormData({ name: '', color: 'blue', minorExamDate: '', majorExamDate: '' });
+      setFormData({
+        name: '',
+        color: 'blue',
+        startDate: new Date().toISOString().split('T')[0],
+        endDate: '',
+      });
     }
-    setError('');
   }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
 
-    // Validation
     if (!formData.name.trim()) {
-      setError('Subject name is required.');
+      toast.error('Subject name is required.');
       return;
     }
-    if (formData.minorExamDate && formData.majorExamDate) {
-      if (new Date(formData.minorExamDate) > new Date(formData.majorExamDate)) {
-        setError('Minor exam cannot be after Major exam.');
-        return;
-      }
+    if (!formData.endDate) {
+      toast.error('End date is required.');
+      return;
+    }
+    if (new Date(formData.startDate) > new Date(formData.endDate)) {
+      toast.error('Start date cannot be after End date.');
+      return;
     }
 
     setIsSubmitting(true);
     try {
       if (initialData) {
-        await updateSubject(initialData.id, formData);
+        await axios.put(
+          `${API_BASE_URL}/subject/subject/${initialData._id}`,
+          formData,
+          { withCredentials: true }
+        );
+        toast.success('Subject updated successfully');
       } else {
-        await createSubject({ ...formData, semesterId });
+        await axios.post(
+          `${API_BASE_URL}/subject/subject/new`,
+          formData,
+          { withCredentials: true }
+        );
+        toast.success('Subject created successfully');
       }
       onSaved();
     } catch (err) {
-      setError('Something went wrong. Please try again.');
+      console.error(err);
+      toast.error(err.response?.data?.message || 'Something went wrong');
     } finally {
       setIsSubmitting(false);
     }
@@ -78,7 +94,6 @@ const AddSubject = ({ isOpen, onClose, onSaved, initialData, semesterId }) => {
         role="dialog" 
         aria-modal="true"
       >
-        {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-gray-100">
           <h2 className="text-xl font-bold text-gray-900">
             {initialData ? 'Edit Subject' : 'Add New Subject'}
@@ -88,14 +103,7 @@ const AddSubject = ({ isOpen, onClose, onSaved, initialData, semesterId }) => {
           </button>
         </div>
 
-        {/* Body */}
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5">
-          {error && (
-            <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg">
-              {error}
-            </div>
-          )}
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Subject Name</label>
             <input 
@@ -126,27 +134,26 @@ const AddSubject = ({ isOpen, onClose, onSaved, initialData, semesterId }) => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Minor Exam</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
               <input 
                 type="date"
                 className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                value={formData.minorExamDate}
-                onChange={e => setFormData({...formData, minorExamDate: e.target.value})}
+                value={formData.startDate}
+                onChange={e => setFormData({...formData, startDate: e.target.value})}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Major Exam</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
               <input 
                 type="date"
                 className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                value={formData.majorExamDate}
-                onChange={e => setFormData({...formData, majorExamDate: e.target.value})}
+                value={formData.endDate}
+                onChange={e => setFormData({...formData, endDate: e.target.value})}
               />
             </div>
           </div>
         </form>
 
-        {/* Footer */}
         <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end gap-3">
           <button 
             type="button" 
