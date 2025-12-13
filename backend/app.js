@@ -7,7 +7,7 @@ import dbconnect from "./db/dbs.js";
 import userroutes from './router/userroute.js';
 import subjectRoute from './router/subjectrouter.js';
 import topicRoute from './router/topicrouter.js'
-
+import schedulerRouter from './router/schedulerrouter.js'
 const app = express();
 dotenv.config({ path: './config.env' });
 
@@ -29,5 +29,6 @@ dbconnect();
 app.use('/api/v1/user', userroutes);
 app.use("/api/v1/subject", subjectRoute);
 app.use("/api/v1/topic", topicRoute); 
+app.use("/api/v1/scheduler", schedulerRouter);
 
 export default app;

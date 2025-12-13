@@ -26,20 +26,21 @@ export const createSubject = catchAsyncErr(async (req, res, next) => {
 
 export const getAllSubjects = catchAsyncErr(async (req, res, next) => {
   const subjects = await Subject.find({ user: req.user.id }).sort({ createdAt: -1 });
-// ye niche wala code progress and topic ko add karne ke liye
+
   const subjectsWithStats = await Promise.all(
     subjects.map(async (subjectDoc) => {
       const subject = subjectDoc.toObject();
-      const totalTopics = await Topic.countDocuments({ subject: subject._id });
-      const completedTopics = await Topic.countDocuments({ 
-        subject: subject._id, 
-        isCompleted: true 
-      });
-      // if totaltopic 10 h to compelete 1 to precentage will be 90
+      
+      const topics = await Topic.find({ subject: subject._id });
+      
+      const totalTopics = topics.length;
+      const completedTopics = topics.filter(t => t.isCompleted).length;
+      
       const progress = totalTopics === 0 ? 0 : Math.round((completedTopics / totalTopics) * 100);
 
       return {
         ...subject,
+        topics: topics,
         topicsCount: totalTopics,
         progress: progress,
       };
