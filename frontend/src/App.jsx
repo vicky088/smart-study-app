@@ -11,6 +11,8 @@ import Dashboard from "./pages/Dashboard";
 import Subject from "./Subjectss/Subject";
 import Schedule from "./Schedules/Schedule";
 import SubjectDetails from "./Subjectss/SubjectDetails";
+import { Calendar } from "lucide-react";
+import Calendars from "./Schedules/Calendars";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -23,7 +25,8 @@ const router = createBrowserRouter([
       {path:"/dashboard",element:<Dashboard/>},
       {path:"/subjects",element:<Subject/>},
       {path:"/schedule",element:<Schedule/>},
-      {path:"/subject/:id",element:<SubjectDetails/>}
+      {path:"/subject/:id",element:<SubjectDetails/>},
+      {path:'/calendar',element:<Calendars/>}
     ],
   },
 ]);

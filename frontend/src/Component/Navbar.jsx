@@ -26,7 +26,7 @@ const Navbar = () => {
     { to: "/schedule", label: "Schedule", icon: <FiCalendar /> },
   ];
 
-  // generic hamburger lines style
+
   const genericBarStyle = {
     display: "block",
     width: "24px",
@@ -37,9 +37,14 @@ const Navbar = () => {
     transition: "all 0.25s ease-in-out",
   };
 
-  // click handlers
-  const handleLinkClick = (to) => {
-    navigate(to);
+
+  const handleLinkClick = (to, e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!user) {
+      navigate("/login");
+    } else {
+      navigate(to);
+    }
     window.scrollTo(0, 0);
     setIsOpen(false);
   };
@@ -62,7 +67,7 @@ const Navbar = () => {
   const handleLogout = async () => {
     await logoutUser();
     setIsProfileDropdownOpen(false);
-    navigate("/login");
+    navigate("/");
   };
 
   useEffect(() => {
@@ -80,14 +85,9 @@ const Navbar = () => {
       <nav className="w-full bg-white border-b border-gray-100 fixed top-0 left-0 z-50 h-16 shadow-sm">
         <div className="max-w-[1600px] mx-auto flex items-center justify-between h-full px-4 sm:px-6 relative">
           {/* LEFT: Logo */}
-          <div
+       <div
             onClick={handleLogoClick}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && handleLogoClick()}
             className="cursor-pointer flex items-center gap-2.5 z-20 select-none"
-            aria-label="Smart Study AI - Home"
-            style={{ WebkitTapHighlightColor: "transparent" }}
           >
             <div className="bg-blue-600 p-1.5 rounded-lg flex items-center justify-center shadow-sm">
               <HiBookOpen className="text-white text-lg" />
@@ -95,17 +95,18 @@ const Navbar = () => {
             <span className="text-lg font-bold text-gray-900 tracking-tight">Smart Study AI</span>
           </div>
 
-          {/* CENTER: Nav links (desktop) - Centered Absolutely */}
+       
           <div className="hidden md:flex items-center gap-2 absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-auto">
             {navLinks.map(({ to, label, icon }) => (
               <NavLink
                 key={to}
                 to={to}
+                onClick={(e) => handleLinkClick(to, e)} 
                 className={({ isActive }) =>
                   `cursor-pointer flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-300
                    ${isActive ? "bg-emerald-500 text-white shadow-md" : "text-gray-600 hover:bg-emerald-500 hover:text-white hover:shadow-md"}`
                 }
-                onMouseDown={(e) => e.preventDefault()} 
+                onMouseDown={(e) => e.preventDefault()}
               >
                 <span className="text-lg">{icon}</span>
                 <span>{label}</span>
@@ -182,7 +183,7 @@ const Navbar = () => {
                 <NavLink
                   key={to}
                   to={to}
-                  onClick={() => handleLinkClick(to)}
+                  onClick={(e) => handleLinkClick(to, e)} 
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-3 rounded-lg text-base font-medium transition-colors ${isActive ? "bg-emerald-500 text-white shadow-md" : "text-gray-600 hover:bg-emerald-50 hover:text-emerald-400"} cursor-pointer`
                   }
@@ -207,18 +208,17 @@ const Navbar = () => {
                   <button onClick={handleLogin} className="w-full py-3 rounded-lg border border-gray-200 text-gray-700 font-medium hover:bg-gray-50 flex items-center justify-center gap-2 cursor-pointer">
                     <FiLogIn /> Log In
                   </button>
+                  <div className="hello gap-5 "></div>
                   <button onClick={handleSignUp} className="w-full py-3 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 flex items-center justify-center gap-2 cursor-pointer">
                     <FiUserPlus /> Sign Up
                   </button>
                 </div>
+                
               )}
             </div>
           </div>
         )}
       </nav>
-
-      
-      <div className="h-16" />
     </>
   );
 };

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import 'react-phone-number-input/style.css';
 import PhoneInput from "react-phone-number-input";
@@ -7,27 +7,43 @@ import NProgress from "nprogress";
 import 'nprogress/nprogress.css';
 import 'react-toastify/dist/ReactToastify.css';
 import axios from "axios";
-import styled, { createGlobalStyle } from "styled-components";
+import { HiBookOpen } from "react-icons/hi2";
+import { Loader2 } from "lucide-react";
 
 
-const PhoneInputGlobalStyles = createGlobalStyle`
-  .PhoneInputCountrySelect {
-    background-color: #1a1a1a !important;
-    color: white !important;
-    border: 1px solid #444 !important;
-    box-shadow: none !important;
-    border-radius: 4px;
-    padding: 5px;
+const customPhoneStyles = `
+  .PhoneInput {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid #111827; /* gray-900 */
+    border-radius: 0.5rem;
+    background-color: white;
+    box-shadow: 2.5px 3px 0px #000;
+    transition: all 200ms;
   }
-
-  .PhoneInputCountrySelect option {
-    background: #1a1a1a !important;
-    color: white !important;
+  .PhoneInput:focus-within {
+    box-shadow: 5.5px 7px 0px #000;
+    transform: translateY(-2px);
+  }
+  .PhoneInputInput {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 1rem;
+    color: #111827;
+    height: 100%;
+  }
+  .PhoneInputCountrySelect {
+    background: white;
+    color: #111827;
+    border: none;
+    margin-right: 10px;
   }
 `;
 
 const SignUp = () => {
-  const [isPhoneFocused, setIsPhoneFocused] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -52,316 +68,232 @@ const SignUp = () => {
     setUser((prev) => ({ ...prev, phone }));
   };
 
- const handleSignUp = async (e) => {
-  e.preventDefault();
-  const { fullName, email, password, confirmationpassword, phone } = user;
+  const handleSignUp = async (e) => {
+    e.preventDefault();
+    const { fullName, email, password, confirmationpassword, phone } = user;
 
-  if (!fullName || !email || !password || !confirmationpassword) {
-    toast.error("Please fill all required fields.");
-    return;
-  }
-
-  if (password !== confirmationpassword) {
-    toast.error("Passwords do not match.");
-    return;
-  }
-
-  if (!agreed) {
-    toast.error("You must agree to the Terms and Conditions.");
-    return;
-  }
-
-  setLoading(true);
-  NProgress.start();
-
-  try {
-  const response = await axios.post(
-  `${API_BASE_URL}/user/signup`,
-  { fullName, email, password, confirmationpassword, phone: phone || null }, 
-  { withCredentials: true, headers: { "Content-Type": "application/json" } }
-);
-
-
-    if (response.data.success) {
-      toast.success("Account created successfully! Please login.");
-      setUser({ fullName: "", email: "", password: "", confirmationpassword: "", phone: "" });
-      setAgreed(false);
-      navigate("/dashboard");
+    if (!fullName || !email || !password || !confirmationpassword) {
+      toast.error("Please fill all required fields.");
+      return;
     }
-  } catch (error) {
-    const message = error.response?.data?.message || "Signup failed. Please try again.";
-    toast.error(message);
-    console.error("Signup error:", error);
-  } finally {
-    NProgress.done();
-    setLoading(false);
-  }
-};
 
+    if (password !== confirmationpassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+
+    if (!agreed) {
+      toast.error("You must agree to the Terms and Conditions.");
+      return;
+    }
+
+    setLoading(true);
+    NProgress.start();
+
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/user/signup`,
+        { fullName, email, password, confirmationpassword, phone: phone || null }, 
+        { withCredentials: true, headers: { "Content-Type": "application/json" } }
+      );
+
+      if (response.data.success) {
+        toast.success("Account created successfully! Please login.");
+        setUser({ fullName: "", email: "", password: "", confirmationpassword: "", phone: "" });
+        setAgreed(false);
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      const message = error.response?.data?.message || "Signup failed. Please try again.";
+      toast.error(message);
+      console.error("Signup error:", error);
+    } finally {
+      NProgress.done();
+      setLoading(false);
+    }
+  };
 
   return (
     <>
-      <PhoneInputGlobalStyles />
-      <StyledWrapper>
-        <div className="login-box">
-          <div className="header">
-            <h1>CREATE YOUR ACCOUNT</h1>
-            <p className="tagline">Join AlgoOptimizers Today</p>
+      <style>{customPhoneStyles}</style>
+      
+      <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center p-4 font-sans text-gray-900 relative overflow-hidden">
+        
+
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+          <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-blue-200/30 rounded-full blur-3xl"></div>
+          <div className="absolute top-[20%] right-[5%] w-[30%] h-[30%] bg-emerald-200/30 rounded-full blur-3xl"></div>
+        </div>
+
+        <div className="max-w-3xl w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-8 md:p-12 z-10 relative">
+          
+      
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-600 rounded-xl shadow-lg shadow-blue-200 mb-4">
+              <HiBookOpen className="text-white text-2xl" />
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Create Your Account</h1>
+            <p className="text-sm text-gray-500 mt-2">Join Smart Study AI and start learning smarter</p>
           </div>
 
-          <form onSubmit={handleSignUp}>
-            {/* Form Inputs */}
-            <div className="user-box">
-              <input required name="fullName" type="text" value={user.fullName} onChange={handleChange} disabled={loading} />
-              <label>Full Name</label>
-            </div>
-            <div className="user-box">
-              <input required name="email" type="email" value={user.email} onChange={handleChange} disabled={loading} />
-              <label>Email</label>
-            </div>
-            <div className="user-box phone-wrapper">
-              <PhoneInput
-                international
-                defaultCountry="IN"
-                value={user.phone}
-                onChange={handlePhoneChange}
-                onFocus={() => setIsPhoneFocused(true)}
-                onBlur={() => setIsPhoneFocused(false)}
-                disabled={loading}
-              />
-              <label className={user.phone || isPhoneFocused ? "active" : ""}>Phone</label>
-            </div>
-            <div className="user-box">
-              <input required name="password" type="password" value={user.password} onChange={handleChange} disabled={loading} />
-              <label>Password</label>
-            </div>
-            <div className="user-box">
-              <input required name="confirmationpassword" type="password" value={user.confirmationpassword} onChange={handleChange} disabled={loading} />
-              <label>Confirm Password</label>
+          <form onSubmit={handleSignUp} className="space-y-6">
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+           
+              <div className="space-y-1">
+                <label className="text-sm font-semibold text-gray-700 ml-1">Full Name</label>
+                <input
+                  required
+                  name="fullName"
+                  type="text"
+                  placeholder="John Doe"
+                  value={user.fullName}
+                  onChange={handleChange}
+                  disabled={loading}
+                  className="w-full px-4 py-3 text-base border-2 border-gray-900 rounded-lg shadow-[2.5px_3px_0px_#000] focus:shadow-[5.5px_7px_0px_#000] focus:translate-y-[-2px] outline-none transition-all duration-200 placeholder:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed bg-white"
+                />
+              </div>
+
+         
+              <div className="space-y-1">
+                <label className="text-sm font-semibold text-gray-700 ml-1">Email Address</label>
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  value={user.email}
+                  onChange={handleChange}
+                  disabled={loading}
+                  className="w-full px-4 py-3 text-base border-2 border-gray-900 rounded-lg shadow-[2.5px_3px_0px_#000] focus:shadow-[5.5px_7px_0px_#000] focus:translate-y-[-2px] outline-none transition-all duration-200 placeholder:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed bg-white"
+                />
+              </div>
+
+            
+              <div className="space-y-1 md:col-span-2">
+                <label className="text-sm font-semibold text-gray-700 ml-1">Phone Number</label>
+                <div className="relative">
+                  <PhoneInput
+                    international
+                    defaultCountry="IN"
+                    value={user.phone}
+                    onChange={handlePhoneChange}
+                    disabled={loading}
+                    className="custom-phone-input" 
+                  />
+                </div>
+              </div>
+
+  
+              <div className="space-y-1">
+                <label className="text-sm font-semibold text-gray-700 ml-1">Password</label>
+                <input
+                  required
+                  name="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={user.password}
+                  onChange={handleChange}
+                  disabled={loading}
+                  className="w-full px-4 py-3 text-base border-2 border-gray-900 rounded-lg shadow-[2.5px_3px_0px_#000] focus:shadow-[5.5px_7px_0px_#000] focus:translate-y-[-2px] outline-none transition-all duration-200 placeholder:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed bg-white"
+                />
+              </div>
+
+ 
+              <div className="space-y-1">
+                <label className="text-sm font-semibold text-gray-700 ml-1">Confirm Password</label>
+                <input
+                  required
+                  name="confirmationpassword"
+                  type="password"
+                  placeholder="••••••••"
+                  value={user.confirmationpassword}
+                  onChange={handleChange}
+                  disabled={loading}
+                  className="w-full px-4 py-3 text-base border-2 border-gray-900 rounded-lg shadow-[2.5px_3px_0px_#000] focus:shadow-[5.5px_7px_0px_#000] focus:translate-y-[-2px] outline-none transition-all duration-200 placeholder:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed bg-white"
+                />
+              </div>
             </div>
 
-            {/* Terms Checkbox */}
-            <div className="terms-wrapper">
-              <label className="container">
-                <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} disabled={loading} />
-                <span className="checkmark" />
-              </label>
-              <span className="terms-label">
+       
+            <div className="flex items-center gap-3 py-2">
+              <div className="relative flex items-center">
+                <input
+                  type="checkbox"
+                  id="terms"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  disabled={loading}
+                  className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border-2 border-gray-900 shadow-[2px_2px_0px_#000] transition-all checked:bg-blue-600 checked:border-blue-600 focus:outline-none disabled:opacity-50"
+                />
+                <svg
+                  className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 peer-checked:opacity-100 transition-opacity text-white w-3.5 h-3.5"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <label htmlFor="terms" className="text-sm text-gray-600 cursor-pointer select-none">
                 I agree to the{" "}
-                <span className="terms-link" onClick={() => setShowModal(true)}>
+                <span className="text-blue-600 font-semibold hover:underline" onClick={(e) => { e.preventDefault(); setShowModal(true); }}>
                   Terms and Conditions
                 </span>
-              </span>
+              </label>
             </div>
 
-            {/* Submit Button */}
-            <button type="submit" className="submit-button" disabled={!agreed || loading}>
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              {loading ? "Creating Account..." : "Sign Up"}
+
+            <button
+              type="submit"
+              disabled={!agreed || loading}
+              className="w-full py-4 bg-gray-900 text-white font-bold text-lg rounded-lg shadow-[2.5px_3px_0px_#00000040] hover:shadow-[4px_5px_0px_#00000040] hover:-translate-y-0.5 active:translate-y-0 active:shadow-none transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" /> Creating Account...
+                </>
+              ) : (
+                "Sign Up"
+              )}
             </button>
           </form>
 
-          <p className="login-link-text">
+          <p className="mt-8 text-center text-sm text-gray-600">
             Already have an account?{" "}
-            <a href="/login" className="a2">Login</a>
+            <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+              Log in
+            </Link>
           </p>
         </div>
 
         {/* Modal */}
         {showModal && (
-          <div className="modal-overlay" onClick={() => setShowModal(false)}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-              <h2>Terms and Conditions</h2>
-              <ul className="terms-list">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 backdrop-blur-sm animate-in fade-in duration-200" onClick={() => setShowModal(false)}>
+            <div className="bg-white border-2 border-gray-900 rounded-xl shadow-[8px_8px_0px_#000] p-8 max-w-lg w-full max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">Terms and Conditions</h2>
+              <ul className="space-y-3 text-gray-600 list-disc pl-5">
                 <li><strong>User Responsibilities:</strong> You must provide accurate, complete, and updated registration information.</li>
                 <li><strong>Privacy & Data:</strong> We securely store your information and do not share or sell data without your consent.</li>
                 <li><strong>Account Security:</strong> You are responsible for maintaining the confidentiality of your account.</li>
                 <li><strong>Content Usage:</strong> You agree not to use our services for illegal activities or spam.</li>
               </ul>
-              <button className="close-modal" onClick={() => setShowModal(false)}>Close</button>
+              <button 
+                className="mt-6 w-full py-2.5 bg-blue-600 text-white font-bold rounded-lg border-2 border-gray-900 shadow-[2px_3px_0px_#000] hover:translate-y-[-2px] hover:shadow-[4px_5px_0px_#000] active:translate-y-0 active:shadow-none transition-all"
+                onClick={() => setShowModal(false)}
+              >
+                Close
+              </button>
             </div>
           </div>
         )}
-      </StyledWrapper>
+      </div>
     </>
   );
 };
 
-const StyledWrapper = styled.div`
-  min-height: 100vh;
-  background: #000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-
-  .login-box {
-    position: relative;
-    width: 90%;
-    max-width: 800px; /* Increased width for a wider form */
-    padding: 40px;
-    background: rgba(10, 10, 10, 0.85);
-    box-sizing: border-box;
-    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.6);
-    border-radius: 10px;
-    border: 1px solid #333;
-  }
-  
-  .header {
-    text-align: center;
-    margin-bottom: 40px;
-  }
-
-  .header h1 {
-    font-size: 2.2rem;
-    color: #fff;
-    font-weight: bold;
-    letter-spacing: 1px;
-    margin: 0;
-  }
-
-  .tagline {
-    color: #bbb;
-    font-size: 1.1rem;
-    margin-top: 10px;
-  }
-
-  .user-box {
-    position: relative;
-    margin-bottom: 30px;
-  }
-
-  .user-box input, .PhoneInputInput {
-    width: 100%;
-    padding: 10px 0;
-    font-size: 16px;
-    color: #fff;
-    border: none;
-    border-bottom: 1px solid #fff;
-    outline: none;
-    background: transparent;
-  }
-  
-  .user-box input:disabled, .PhoneInputInput:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  .user-box label {
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 10px 0;
-    font-size: 16px;
-    color: #888;
-    pointer-events: none;
-    transition: 0.5s;
-  }
-
-  .user-box input:focus ~ label,
-  .user-box input:valid ~ label {
-    top: -20px;
-    left: 0;
-    color: #4285f4;
-    font-size: 12px;
-  }
-  
-  .phone-wrapper {
-    /* The PhoneInput library manages its own label state */
-  }
-  
-  .phone-wrapper .PhoneInput {
-    display: flex;
-    align-items: center;
-  }
-
-  .phone-wrapper .PhoneInputInput {
-    /* The input itself is styled with the general input styles */
-    flex-grow: 1;
-    margin-left: 10px;
-  }
-
-  .phone-wrapper label {
-    /* This label is for our custom animation */
-    top: -20px;
-    font-size: 12px;
-    color: #4285f4;
-  }
-
-  .phone-wrapper label:not(.active) {
-    top: 10px;
-    font-size: 16px;
-    color: #888;
-  }
-
-  .terms-wrapper {
-    display: flex;
-    align-items: center;
-    margin: 20px 0 30px 0;
-    gap: 12px;
-  }
-  .container {
-    display: block; position: relative; cursor: pointer;
-    font-size: 16px; width: 20px; height: 20px;
-  }
-  .container input {
-    position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0;
-  }
-  .checkmark {
-    position: absolute; top: 0; left: 0; height: 20px; width: 20px;
-    background-color: transparent; border: 2px solid #fff; border-radius: 3px;
-    transition: background-color 0.2s;
-  }
-  .container input:checked ~ .checkmark {
-    background-color: #4285f4; border-color: #4285f4;
-  }
-  .terms-label { color: #ccc; font-size: 14px; }
-  .terms-link {
-    color: #4285f4; text-decoration: none; cursor: pointer; font-weight: 500;
-  }
-  .terms-link:hover { text-decoration: underline; }
-
-  .submit-button {
-    position: relative; display: block; width: 100%; padding: 12px;
-    font-weight: bold; color: #fff; font-size: 16px;
-    text-transform: uppercase; overflow: hidden; transition: 0.5s;
-    letter-spacing: 3px; background: transparent; border: 1px solid #fff;
-    cursor: pointer; border-radius: 5px;
-  }
-  .submit-button:hover:not(:disabled) { background: #fff; color: #000; }
-  .submit-button:disabled { opacity: 0.5; cursor: not-allowed; border-color: #555; }
-  
-  .submit-button span {
-    position: absolute;
-    display: block;
-  }
-  .submit-button span:nth-child(1) { top: 0; left: -100%; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #fff); animation: btn-anim1 1.5s linear infinite; }
-  .submit-button span:nth-child(2) { top: -100%; right: 0; width: 2px; height: 100%; background: linear-gradient(180deg, transparent, #fff); animation: btn-anim2 1.5s linear infinite; animation-delay: 0.25s; }
-  .submit-button span:nth-child(3) { bottom: 0; right: -100%; width: 100%; height: 2px; background: linear-gradient(270deg, transparent, #fff); animation: btn-anim3 1.5s linear infinite; animation-delay: 0.5s; }
-  .submit-button span:nth-child(4) { bottom: -100%; left: 0; width: 2px; height: 100%; background: linear-gradient(360deg, transparent, #fff); animation: btn-anim4 1.5s linear infinite; animation-delay: 0.75s; }
-  @keyframes btn-anim1 { 100% { left: 100%; } }
-  @keyframes btn-anim2 { 100% { top: 100%; } }
-  @keyframes btn-anim3 { 100% { right: 100%; } }
-  @keyframes btn-anim4 { 100% { bottom: 100%; } }
-  
-  .login-link-text {
-    margin-top: 30px; text-align: center; font-size: 0.875rem; color: #9ca3af;
-  }
-  .a2 { color: #4285f4; text-decoration: none; font-weight: 500; margin-left: 5px; }
-  .a2:hover { text-decoration: underline; }
-
-  /* Modal Styles */
-  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-  .modal-content { background: #111; border: 1px solid #333; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; color: #fff; }
-  .modal-content h2 { margin-top: 0; }
-  .terms-list { list-style: none; padding: 0; }
-  .terms-list li { margin: 15px 0; padding-left: 20px; position: relative; line-height: 1.5; }
-  .terms-list li::before { content: "•"; color: #4285f4; font-weight: bold; position: absolute; left: 0; }
-  .close-modal { background: #4285f4; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 20px; display: block; margin-left: auto; }
-`;
-
 export default SignUp;
-

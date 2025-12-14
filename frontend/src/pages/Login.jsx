@@ -1,61 +1,47 @@
 import React, { useState } from "react";
-import styled from "styled-components";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import { auth, googleProvider } from "../Component/Firebase";
 import { signInWithPopup } from "firebase/auth";
-import { useAuth } from "../AuthContext"; 
+import { useAuth } from "../AuthContext";
+import { HiBookOpen } from "react-icons/hi2";
+import { FcGoogle } from "react-icons/fc";
+import { Loader2 } from "lucide-react";
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { setUser } = useAuth(); 
+  const { setUser } = useAuth();
 
   const API_BASE_URL = "http://localhost:3004/api/v1";
 
   const handleLogin = async (e) => {
     e.preventDefault();
-
     if (!formData.email || !formData.password) {
       toast.error("Please provide both email and password");
       return;
     }
-
     setLoading(true);
-
     try {
       const response = await axios.post(
         `${API_BASE_URL}/user/login`,
-        {
-          email: formData.email,
-          password: formData.password,
-        },
-        {
-          withCredentials: true,
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
+        { email: formData.email, password: formData.password },
+        { withCredentials: true, headers: { "Content-Type": "application/json" } }
       );
 
       if (response.data.success) {
         toast.success("Login successful!");
-        const loginUser = response.data.user; // Consistent key (adjust if backend uses 'message')
-        setUser(loginUser); // Update context immediately for UI reactivity
-        localStorage.setItem("user", JSON.stringify(loginUser)); // Fallback persistence
+        const loginUser = response.data.user;
+        setUser(loginUser);
+        localStorage.setItem("user", JSON.stringify(loginUser));
         navigate("/dashboard");
       }
     } catch (error) {
       console.error("Login error:", error);
-      if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-      } else if (error.response?.status === 401) {
-        toast.error("Invalid email or password");
-      } else {
-        toast.error("Login failed. Please try again.");
-      }
+      const msg = error.response?.data?.message || "Login failed. Please try again.";
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -66,7 +52,6 @@ const Login = () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const idToken = await result.user.getIdToken();
-
       const response = await axios.post(
         `${API_BASE_URL}/user/google-login`,
         { token: idToken },
@@ -75,9 +60,9 @@ const Login = () => {
 
       if (response.data.success) {
         toast.success("Google login successful!");
-        const googleUser = response.data.user; // Consistent key (adjust if backend uses 'message')
-        setUser(googleUser); // Update context immediately for UI reactivity
-        localStorage.setItem("user", JSON.stringify(googleUser)); // Fallback persistence
+        const googleUser = response.data.user;
+        setUser(googleUser);
+        localStorage.setItem("user", JSON.stringify(googleUser));
         navigate("/dashboard");
       }
     } catch (error) {
@@ -89,305 +74,107 @@ const Login = () => {
   };
 
   return (
-    <StyledWrapper>
-      <div className="login-box">
-        <div className="header">
-          <h1>WELCOME TO DEVDUELS</h1>
-          <p className="tagline">Unleash Your Skills. Challenge the World.</p>
+    <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center p-4 font-sans text-gray-900 relative overflow-hidden">
+      
+    
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-blue-200/30 rounded-full blur-3xl"></div>
+        <div className="absolute top-[20%] right-[5%] w-[30%] h-[30%] bg-emerald-200/30 rounded-full blur-3xl"></div>
+      </div>
+
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-8 z-10 relative">
+        
+     
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-600 rounded-xl shadow-lg shadow-blue-200 mb-4">
+            <HiBookOpen className="text-white text-2xl" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Welcome Back</h1>
+          <p className="text-sm text-gray-500 mt-2">Log in to your Smart Study AI account</p>
         </div>
 
-        <form onSubmit={handleLogin}>
-          <div className="user-box">
+      
+        <form onSubmit={handleLogin} className="space-y-5">
+          
+         
+          <div className="space-y-1">
+            <label className="text-sm font-semibold text-gray-700 ml-1">Email Address</label>
             <input
               required
-              name="email"
               type="email"
+              name="email"
+              placeholder="name@example.com"
               value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value.trim() })
-              }
+              onChange={(e) => setFormData({ ...formData, email: e.target.value.trim() })}
               disabled={loading}
+              className="w-full px-4 py-3 text-base border-2 border-gray-900 rounded-lg shadow-[2.5px_3px_0px_#000] focus:shadow-[5.5px_7px_0px_#000] focus:translate-y-[-2px] outline-none transition-all duration-200 placeholder:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed bg-white"
             />
-            <label>Email</label>
           </div>
 
-          <div className="user-box">
+          <div className="space-y-1">
+            <div className="flex justify-between items-center ml-1">
+              <label className="text-sm font-semibold text-gray-700">Password</label>
+              <Link to="/forgetPassword" className="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline">
+                Forgot Password?
+              </Link>
+            </div>
             <input
               required
-              name="password"
               type="password"
+              name="password"
+              placeholder="••••••••"
               value={formData.password}
-              onChange={(e) =>
-                setFormData({ ...formData, password: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               disabled={loading}
+              className="w-full px-4 py-3 text-base border-2 border-gray-900 rounded-lg shadow-[2.5px_3px_0px_#000] focus:shadow-[5.5px_7px_0px_#000] focus:translate-y-[-2px] outline-none transition-all duration-200 placeholder:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed bg-white"
             />
-            <label>Password</label>
           </div>
 
-          <div className="button-group">
-            <button
-              type="submit"
-              className="submit-button"
-              disabled={loading || !formData.email || !formData.password}
-            >
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              {loading ? "Logging in..." : "Login"}
-            </button>
-          </div>
-
+         
           <button
-            type="button"
-            onClick={handleGoogleLogin}
-            className="google-login-btn"
-            disabled={loading}
+            type="submit"
+            disabled={loading || !formData.email || !formData.password}
+            className="w-full py-3.5 bg-gray-900 text-white font-bold rounded-lg shadow-[2.5px_3px_0px_#00000040] hover:shadow-[4px_5px_0px_#00000040] hover:-translate-y-0.5 active:translate-y-0 active:shadow-none transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            Login with Google
+            {loading ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" /> Logging in...
+              </>
+            ) : (
+              "Sign In"
+            )}
           </button>
         </form>
 
-        <p className="mt-4 text-center text-sm text-gray-400">
-          New Here?{" "}
-          <a href="/signup" className="a2">
-            Signup
-          </a>
-          <a href="/forgetPassword" className="a2 ml-9">
-            Forget Password
-          </a>
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-200"></div>
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="px-2 bg-white text-gray-500">Or continue with</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-3 px-4 py-3 border-2 border-gray-200 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <FcGoogle className="text-xl" />
+          <span>Google</span>
+        </button>
+
+        {/* Footer */}
+        <p className="mt-8 text-center text-sm text-gray-600">
+          Don't have an account?{" "}
+          <Link to="/signup" className="font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+            Sign up 
+          </Link>
         </p>
       </div>
-    </StyledWrapper>
+    </div>
   );
 };
-
-const StyledWrapper = styled.div`
-  min-height: 100vh;
-  background: url("https://images.unsplash.com/photo-1612831668413-7b8d25154f2b?auto=format&fit=crop&w=1950&q=80")
-    no-repeat center center/cover;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 0;
-  }
-
-  .login-box {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 900px;
-    padding: 40px;
-    transform: translate(-50%, -55%);
-    background: rgba(0, 0, 0, 0.9);
-    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.6);
-    border-radius: 10px;
-    z-index: 2;
-  }
-
-  .header {
-    text-align: center;
-    margin-bottom: 30px;
-  }
-
-  .header h1 {
-    font-size: 2.5rem;
-    color: #fff;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-  }
-
-  .tagline {
-    color: #f4f4f4;
-    font-size: 1.2rem;
-    margin-top: 10px;
-  }
-
-  .user-box {
-    position: relative;
-  }
-
-  .user-box input {
-    width: 100%;
-    padding: 10px 0;
-    font-size: 16px;
-    color: #fff;
-    margin-bottom: 30px;
-    border: none;
-    border-bottom: 1px solid #fff;
-    outline: none;
-    background: transparent;
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-  }
-
-  .user-box label {
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 10px 0;
-    font-size: 16px;
-    color: #fff;
-    pointer-events: none;
-    transition: 0.5s;
-  }
-
-  .user-box input:focus ~ label,
-  .user-box input:valid ~ label {
-    top: -20px;
-    left: 0;
-    color: #fff;
-    font-size: 12px;
-  }
-
-  .submit-button {
-    position: relative;
-    display: block;
-    width: 100%;
-    padding: 12px 24px;
-    font-weight: bold;
-    color: #fff;
-    font-size: 16px;
-    text-transform: uppercase;
-    overflow: hidden;
-    transition: 0.5s;
-    margin-top: 20px;
-    letter-spacing: 3px;
-    background: transparent;
-    border: 1px solid white;
-    cursor: pointer;
-    
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-  }
-
-  .submit-button span {
-    position: absolute;
-    display: block;
-  }
-
-  .submit-button span:nth-child(1) {
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #fff);
-    animation: btn-anim1 1.5s linear infinite;
-  }
-  
-  .submit-button span:nth-child(2) {
-    top: -100%;
-    right: 0;
-    height: 100%;
-    width: 2px;
-    background: linear-gradient(180deg, transparent, #fff);
-    animation: btn-anim2 1.5s linear infinite;
-    animation-delay: 0.25s;
-  }
-  
-  .submit-button span:nth-child(3) {
-    bottom: 0;
-    left: 100%;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(270deg, transparent, #fff);
-    animation: btn-anim3 1.5s linear infinite;
-    animation-delay: 0.5s;
-  }
-  
-  .submit-button span:nth-child(4) {
-    top: 100%;
-    left: 0;
-    height: 100%;
-    width: 2px;
-    background: linear-gradient(180deg, transparent, #fff);
-    animation: btn-anim4 1.5s linear infinite;
-    animation-delay: 0.75s;
-  }
-
-  @keyframes btn-anim1 {
-    100% { left: 100%; }
-  }
-  
-  @keyframes btn-anim2 {
-    100% { top: 100%; }
-  }
-  
-  @keyframes btn-anim3 {
-    100% { left: -100%; }
-  }
-  
-  @keyframes btn-anim4 {
-    100% { top: -100%; }
-  }
-
-  .google-login-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 15px 30px;
-    margin-top: 20px;
-    width: 100%;
-    background-color: #4285f4;
-    border: none;
-    color: #fff;
-    font-size: 16px;
-    cursor: pointer;
-    text-align: center;
-    border-radius: 5px;
-    transition: background-color 0.3s;
-    
-    &:hover:not(:disabled) {
-      background-color: #357ae8;
-    }
-    
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-  }
-
-  .mt-4 {
-    margin-top: 1.5rem;
-  }
-
-  .text-center {
-    text-align: center;
-  }
-
-  .text-sm {
-    font-size: 0.875rem;
-  }
-
-  .text-gray-400 {
-    color: #9ca3af;
-  }
-
-  .a2 {
-    color: #4285f4;
-    text-decoration: none;
-    margin-left: 0.5rem;
-    
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  .ml-9 {
-    margin-left: 2.25rem;
-  }
-`;
 
 export default Login;

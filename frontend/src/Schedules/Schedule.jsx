@@ -4,12 +4,14 @@ import { Calendar, List, Plus, Check, Loader2, Code2, BookOpen } from "lucide-re
 import GenPlanner from './GenPlanner'
 import { toast } from 'react-toastify';
 
+import { useNavigate } from 'react-router-dom';
 const API_BASE = "http://localhost:3004/api/v1/scheduler";
 
-// Helper to strip time and compare dates accurately
+
 const normalizeDate = (d) => new Date(d).toISOString().split('T')[0];
 
 const Schedule = () => {
+  const navigate=useNavigate();
   const [view, setView] = useState('list');
   const [isPlannerOpen, setIsPlannerOpen] = useState(false);
   const [plan, setPlan] = useState(null);
@@ -37,7 +39,7 @@ const Schedule = () => {
     if (!plan) return;
     const targetDateStr = normalizeDate(date);
 
-    // 1. Optimistic Update (Update UI immediately)
+
     const optimisticPlan = {
       ...plan,
       schedule: plan.schedule.map(day => {
@@ -53,7 +55,7 @@ const Schedule = () => {
     setPlan(optimisticPlan);
 
     try {
-      // 2. Send to Backend
+   
       const resp = await axios.post(`${API_BASE}/mark-complete`, {
         planId: plan._id,
         date,
@@ -61,19 +63,19 @@ const Schedule = () => {
       }, { withCredentials: true });
 
       if (resp?.data?.success) {
-        // 3. Update with Authoritative Server State
+        
         if (resp.data.plan) {
           setPlan(resp.data.plan);
         }
         toast.success("Progress saved!");
       } else {
         toast.error("Failed to save progress");
-        fetchPlan(); // Revert on soft fail
+        fetchPlan(); 
       }
     } catch (error) {
       console.error("Failed to mark done", error);
       toast.error("Failed to save progress");
-      fetchPlan(); // Revert on hard fail
+      fetchPlan();
     }
   };
 
@@ -91,7 +93,9 @@ const Schedule = () => {
     if (date.getTime() === tomorrow.getTime()) return "Tomorrow";
     return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
   };
-
+function handleclickclander(){
+  navigate("/calendar")
+}
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-12 font-sans text-gray-800">
       <div className="max-w-5xl mx-auto">
@@ -109,7 +113,7 @@ const Schedule = () => {
               <button onClick={() => setView('list')} className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium ${view === 'list' ? 'bg-gray-100 text-gray-900 shadow-sm' : 'text-gray-500'}`}>
                 <List className="w-4 h-4" /> List
               </button>
-              <button onClick={() => setView('calendar')} className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium ${view === 'calendar' ? 'bg-gray-100 text-gray-900 shadow-sm' : 'text-gray-500'}`}>
+              <button onClick={handleclickclander} className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium ${view === 'calendar' ? 'bg-gray-100 text-gray-900 shadow-sm' : 'text-gray-500'}`}>
                 <Calendar className="w-4 h-4" /> Calendar
               </button>
             </div>
