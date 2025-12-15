@@ -19,7 +19,6 @@ import { useNavigate } from 'react-router-dom';
 
 const API_BASE = "http://localhost:3004/api/v1/scheduler";
 
-
 const formatDateKey = (date) => format(date, 'yyyy-MM-dd');
 
 const Calendars = () => {
@@ -29,7 +28,6 @@ const Calendars = () => {
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(true);
 
- 
   const fetchPlan = async () => {
     setLoading(true);
     try {
@@ -49,18 +47,15 @@ const Calendars = () => {
     fetchPlan();
   }, []);
 
-
   const handleMarkDone = async (date, topicId) => {
     if (!plan) return;
-    
 
     const targetDateKey = formatDateKey(date);
-
     
+    // Optimistic UI update
     const optimisticPlan = {
       ...plan,
       schedule: plan.schedule.map(day => {
-    
         if (formatDateKey(new Date(day.date)) !== targetDateKey) return day;
         return {
           ...day,
@@ -86,7 +81,7 @@ const Calendars = () => {
     } catch (error) {
       console.error("Failed to mark done", error);
       toast.error("Failed to save progress");
-      fetchPlan();
+      fetchPlan(); // Revert on error
     }
   };
 
@@ -100,20 +95,18 @@ const Calendars = () => {
 
     return (
       <div className="grid grid-cols-7 gap-px bg-gray-200 border border-gray-200 rounded-lg overflow-hidden">
-        {/* Day Headers */}
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((dayName) => (
           <div key={dayName} className="bg-gray-50 py-2 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">
             {dayName}
           </div>
         ))}
-                {dayInterval.map((dayItem, idx) => {
-   
+        {dayInterval.map((dayItem, idx) => {
           const dayKey = formatDateKey(dayItem);
           
+          // Find data for this specific day from the plan
           const dayData = plan?.schedule?.find(s => 
             formatDateKey(new Date(s.date)) === dayKey
           );
-          
 
           const hasTheory = dayData?.tasks?.some(t => t.type === 'theory' || t.type === 'concept');
           const hasPractice = dayData?.tasks?.some(t => t.type === 'problem_solving');
@@ -140,7 +133,6 @@ const Calendars = () => {
                 )}
               </div>
 
-      
               <div className="flex gap-1 mt-2 flex-wrap content-end">
                 {hasTheory && <div className="w-2 h-2 rounded-full bg-emerald-400" title="Theory"></div>}
                 {hasPractice && <div className="w-2 h-2 rounded-full bg-blue-400" title="Practice"></div>}
@@ -153,7 +145,6 @@ const Calendars = () => {
     );
   };
 
-
   const selectedDateKey = formatDateKey(selectedDate);
   const selectedDayData = plan?.schedule?.find(s => 
     formatDateKey(new Date(s.date)) === selectedDateKey
@@ -163,7 +154,6 @@ const Calendars = () => {
     <div className="min-h-screen bg-gray-50 p-6 md:p-12 font-sans text-gray-800">
       <div className="max-w-6xl mx-auto">
         
-    
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-1">Study Calendar</h1>
@@ -184,7 +174,6 @@ const Calendars = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
-    
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100">
               <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="p-2 hover:bg-gray-100 rounded-full">
@@ -213,7 +202,6 @@ const Calendars = () => {
             </div>
           </div>
 
-   
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden sticky top-6">
               <div className="p-6 bg-blue-50/50 border-b border-blue-100">

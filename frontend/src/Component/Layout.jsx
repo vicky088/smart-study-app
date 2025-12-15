@@ -7,7 +7,7 @@ const Layout = () => {
     <div className="flex flex-col min-h-screen">
       <AuthProvider>
 <Navbar />
-      <main className="flex-grow pt-20">
+      <main className="flex-grow pt-10">
         <Outlet />
       </main>
       <Footer />

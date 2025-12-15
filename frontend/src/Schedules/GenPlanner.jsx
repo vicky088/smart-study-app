@@ -36,23 +36,29 @@ const GenPlanner = ({ isOpen, onClose }) => {
     fetchSubjects();
   }, [isOpen, user]);
 
-  const getActiveTopics = () => {
+const getActiveTopics = () => {
     const topics = [];
     if (!subjects) return topics;
 
     subjects.forEach(sub => {
-      // Ensure we access the nested topics array correctly
+      
       if (sub.topics && Array.isArray(sub.topics)) {
         sub.topics.forEach(topic => {
-          // Calculate stats
+          
+         
+          if (topic.isCompleted === true) {
+             return; 
+          }
+
+        
           const estimated = parseFloat(topic.estimatedHours) || 0;
           const completed = parseFloat(topic.hoursCompleted) || 0;
           const remaining = Math.max(0, estimated - completed);
 
           if (remaining > 0.1) {
             topics.push({
-              id: topic._id, // Real ID
-              subject: sub.name, // Subject Name
+              id: topic._id, 
+              subject: sub.name, 
               title: topic.title,
               estimatedHours: estimated,
               hoursCompleted: completed,
@@ -86,7 +92,7 @@ const GenPlanner = ({ isOpen, onClose }) => {
 
     const realTopics = getActiveTopics();
     
-    // DEBUG LOG: Check this in Chrome Console to see if System Design is here
+   
     console.log("Topics sent to Scheduler:", realTopics);
 
     if (realTopics.length === 0) {
