@@ -20,6 +20,10 @@ const topicSchema = new mongoose.Schema({
     type: Number,
     default: 1,
   },
+  hoursCompleted: {
+    type: Number,
+    default: 0,
+  },
   dueDate: {
     type: Date,
   },
@@ -46,6 +50,10 @@ const topicSchema = new mongoose.Schema({
   isCompleted: {
     type: Boolean,
     default: false,
+  },
+  tags: {
+    type: [String],
+    default: [],
   },
   createdAt: {
     type: Date,

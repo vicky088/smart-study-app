@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const dbconnect = () => {
   return mongoose
-    .connect(process.env.MONGO_URL, {
+    .connect(process.env.MONGO_URI, {
       // Ensure correct connection string
     })
     .then(() => console.log("MongoDB connected successfully"))

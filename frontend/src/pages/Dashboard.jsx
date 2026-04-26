@@ -85,12 +85,23 @@ const Dashboard = () => {
     calculateStats(updatedTasks);
 
     try {
-      const todayDate = new Date(); 
-      await axios.post(`${API_BASE}/mark-complete`, {
+      const todayDate = getTodayString();
+      const res = await axios.post(`${API_BASE}/mark-complete`, {
         planId: planId,
         date: todayDate, 
         topicId
       }, { withCredentials: true });
+      
+      if (res.data.success && res.data.plan) {
+        const todayStr = getTodayString();
+        const todaySchedule = res.data.plan.schedule.find(day => 
+          day.date.split('T')[0] === todayStr
+        );
+        if (todaySchedule) {
+          setTodayTasks(todaySchedule.tasks || []);
+          calculateStats(todaySchedule.tasks || []);
+        }
+      }
       toast.success("Progress updated!");
     } catch (error) {
       console.error("Failed to update status", error);

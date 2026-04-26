@@ -21,6 +21,14 @@ const ErrorMiddleware = (err, req, res, next) => {
     err = new ErrorHandler(message, 400);
   }
 
+  if (err.name === "ValidationError") {
+    // Mongoose validation error
+    const message = Object.values(err.errors)
+      .map((error) => error.message)
+      .join(", ");
+    err = new ErrorHandler(message, 400);
+  }
+
   if (err.name === "JsonWebTokenError") {
     // Invalid JWT error
     const message = `JWT token is Invalid! Try again`;

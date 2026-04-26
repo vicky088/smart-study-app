@@ -77,6 +77,11 @@ const SignUp = () => {
       return;
     }
 
+    if (password.length < 8) {
+      toast.error("Password must be at least 8 characters long.");
+      return;
+    }
+
     if (password !== confirmationpassword) {
       toast.error("Passwords do not match.");
       return;

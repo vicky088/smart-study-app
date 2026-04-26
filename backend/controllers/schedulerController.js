@@ -16,10 +16,24 @@ export const generateAndSavePlan = catchAsyncErr(async (req, res, next) => {
     payload.userId = req.user.id;
   }
 
+  console.log("📅 Plan generation request received:");
+  console.log("   Topics count:", payload.topics?.length || 0);
+  console.log("   Days:", payload.totalDays);
+  console.log("   Daily hours:", payload.dailyStudyHours);
+  console.log("   Study mode:", payload.studyMode);
+
+  if (!payload.topics || payload.topics.length === 0) {
+    console.error("❌ No topics provided for schedule generation");
+    return next(new ErrorHandler("No topics provided for schedule generation", 400));
+  }
+
   try {
+    console.log("🔄 Sending request to Python Scheduler at:", PYTHON_URL);
     const pythonResp = await axios.post(PYTHON_URL, payload, {
       headers: { "Content-Type": "application/json" }
     });
+
+    console.log("✅ Python Scheduler response received");
 
     if (!pythonResp || !pythonResp.data) {
       return next(new ErrorHandler("Scheduler service returned empty response", 500));
@@ -66,6 +80,8 @@ export const generateAndSavePlan = catchAsyncErr(async (req, res, next) => {
       summary: planData.summary
     });
 
+    console.log("✅ Study plan saved to database");
+
     res.status(201).json({
       success: true,
       message: "Study plan generated and saved successfully",
@@ -73,7 +89,9 @@ export const generateAndSavePlan = catchAsyncErr(async (req, res, next) => {
     });
 
   } catch (error) {
+    console.error("❌ Schedule generation error:", error.message);
     if (error.code === 'ECONNREFUSED') {
+      console.error("   Python Scheduler Service is not running at", PYTHON_URL);
       return next(new ErrorHandler("Scheduler Service is offline. Please try again later.", 503));
     }
     return next(new ErrorHandler(error.message, 500));
@@ -104,12 +122,23 @@ export const markTaskComplete = catchAsyncErr(async (req, res, next) => {
   if (!plan) return next(new ErrorHandler("Plan not found", 404));
 
   const targetDateStr = normDateStr(date);
-  const day = plan.schedule.find(d => normDateStr(d.date) === targetDateStr);
+  const day = plan.schedule.find(d => {
+    const dayDateStr = normDateStr(d.date);
+    return dayDateStr === targetDateStr;
+  });
 
-  if (!day) return next(new ErrorHandler(`Date ${targetDateStr} not found in schedule`, 404));
+  if (!day) {
+    console.error(`❌ Date not found. Looking for: ${targetDateStr}`);
+    console.error(`   Available dates:`, plan.schedule.map(d => normDateStr(d.date)));
+    return next(new ErrorHandler(`Date ${targetDateStr} not found in schedule`, 404));
+  }
 
   const task = day.tasks.find(t => t.topicId === topicId);
-  if (!task) return next(new ErrorHandler("Task not found", 404));
+  if (!task) {
+    console.error(`❌ Task not found. Looking for topicId: ${topicId}`);
+    console.error(`   Available tasks:`, day.tasks.map(t => t.topicId));
+    return next(new ErrorHandler("Task not found", 404));
+  }
 
   const isNowComplete = !task.isCompleted;
   task.isCompleted = isNowComplete;
@@ -134,10 +163,13 @@ export const markTaskComplete = catchAsyncErr(async (req, res, next) => {
       
       await topic.save();
       topicProgress = topic.hoursCompleted;
+      console.log(`✅ Topic progress updated: ${topic.title} - ${topic.hoursCompleted}/${topic.estimatedHours}h`);
     } 
   } 
 
   await plan.save();
+  
+  console.log(`✅ Task marked as ${isNowComplete ? 'completed' : 'incomplete'}: ${task.title}`);
 
   res.status(200).json({
     success: true,

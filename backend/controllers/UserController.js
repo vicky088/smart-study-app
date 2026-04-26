@@ -10,6 +10,8 @@ import { sendEmail } from "../utlis/sendmail.js";
 
 // SIGNUP CONTROLLER
 export const signup = catchAsyncErr(async (req, res, next) => {
+  console.log("📝 Signup request received:", { body: req.body });
+  
   const { fullName, email, password, confirmationpassword, phone } = req.body;
 
   if (!fullName || !email || !password || !confirmationpassword) {
@@ -44,14 +46,19 @@ export const signup = catchAsyncErr(async (req, res, next) => {
     }
   }
 
-  const newUser = await user.create({
-    fullName,
-    email,
-    password,
-    phone: phone || null, // optional
-  });
-
-  generateToken(newUser, "User Registered Successfully", 201, res);
+  try {
+    const newUser = await user.create({
+      fullName,
+      email,
+      password,
+      phone: phone || null, // optional
+    });
+    console.log("✅ User created successfully:", newUser._id);
+    generateToken(newUser, "User Registered Successfully", 201, res);
+  } catch (error) {
+    console.error("❌ Error creating user:", error);
+    throw error;
+  }
 });
 
 

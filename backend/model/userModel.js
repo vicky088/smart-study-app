@@ -6,38 +6,45 @@ import jwt from "jsonwebtoken";
 const userSchema = mongoose.Schema({
   fullName: {
     type: String,
+    required: [true, "fullName is required"],
   },
   email: {
     type: String,
-    required: [true, "email is Required"],
+    required: [true, "email is required"],
+    unique: true,
+    lowercase: true,
+    trim: true,
   },
   password: {
     type: String,
-    required: [true, "pass is required"],
-    minLength: [8, "max is 16"],
+    required: [true, "password is required"],
+    minLength: [8, "password must be at least 8 characters"],
     select: false,
   },
-phone: {
-  type: String,
-  unique: true,
-    sparse: true, 
-  required: [false, "Please enter your phone number"],
-},
-
+  phone: {
+    type: String,
+    unique: true,
+    sparse: true,
+    default: null,
+  },
   googleId: {
-  type: String,
-  default: null,
-},
-isGoogleUser: {
-  type: Boolean,
-  default: false,
-},
-avatar: {
-  type: String,
-  default: null,
-},
+    type: String,
+    default: null,
+  },
+  isGoogleUser: {
+    type: Boolean,
+    default: false,
+  },
+  avatar: {
+    type: String,
+    default: null,
+  },
   resetPasswordToken: String,
   resetPasswordExpire: Date,
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
 // Hash password before saving
